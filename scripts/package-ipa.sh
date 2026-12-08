@@ -10,8 +10,8 @@ xcodegen generate
 echo "== Building Release iphoneos (arm64) =="
 rm -rf build/DerivedData build/Payload dist
 xcodebuild build \
-  -project DutaMovie21.xcodeproj \
-  -scheme DutaMovie21 \
+  -project Dutamovie21.xcodeproj \
+  -scheme Dutamovie21 \
   -configuration Release \
   -sdk iphoneos \
   -derivedDataPath build/DerivedData \
@@ -22,24 +22,24 @@ xcodebuild build \
   CODE_SIGNING_ALLOWED=NO \
   AD_HOC_CODE_SIGNING_ALLOWED=YES
 
-APP_SRC="build/DerivedData/Build/Products/Release-iphoneos/DutaMovie21.app"
+APP_SRC="build/DerivedData/Build/Products/Release-iphoneos/Dutamovie21.app"
 if [ ! -d "$APP_SRC" ]; then
-  echo "ERROR: DutaMovie21.app not found at $APP_SRC"
+  echo "ERROR: Dutamovie21.app not found at $APP_SRC"
   exit 1
 fi
 if [ ! -f "$APP_SRC/Assets.car" ]; then
-  echo "ERROR: Assets.car not compiled inside DutaMovie21.app"
+  echo "ERROR: Assets.car not compiled inside Dutamovie21.app"
   exit 1
 fi
 
 echo "== Staging Payload and sealing entitlements with ldid =="
 mkdir -p build/Payload dist
-cp -R "$APP_SRC" build/Payload/DutaMovie21.app
+cp -R "$APP_SRC" build/Payload/Dutamovie21.app
 
-ldid -SApp/DutaMovie21.entitlements "build/Payload/DutaMovie21.app/DutaMovie21"
+ldid -SApp/Dutamovie21.entitlements "build/Payload/Dutamovie21.app/Dutamovie21"
 
-echo "== Creating DutaMovie21-1.1.2-ios.ipa =="
-ditto -c -k --sequesterRsrc --keepParent build/Payload dist/DutaMovie21-1.1.2-ios.ipa
+echo "== Creating Dutamovie21-1.0.0-ios.ipa =="
+ditto -c -k --sequesterRsrc --keepParent build/Payload dist/Dutamovie21-1.0.0-ios.ipa
 
-ls -lh dist/DutaMovie21-1.1.2-ios.ipa
-unzip -l dist/DutaMovie21-1.1.2-ios.ipa | head -n 40
+ls -lh dist/Dutamovie21-1.0.0-ios.ipa
+unzip -l dist/Dutamovie21-1.0.0-ios.ipa | head -n 40

@@ -1,87 +1,90 @@
 import SwiftUI
 
-/// Cinematic dark-first design tokens combining FlyStream's UI hierarchy
-/// with DutaMovie21's crimson (#E50A4A) and gold (#F5A623) brand accents.
+/// Editorial Cinema design system tokens synchronized with DESIGN.md and tokens.json.
 enum DesignTokens {
     enum Colors {
-        // Brand accents
-        static let crimson = Color(hex: 0xE50A4A)
-        static let crimsonPressed = Color(hex: 0xA70836)
-        static let gold = Color(hex: 0xF5A623)
-        // WCAG AA green (5.13:1 with white text)
-        static let actionGreen = Color(hex: 0x2E7D32)
-        static let actionGreenPressed = Color(hex: 0x1B5E20)
+        // Core fixed tokens from DESIGN.md
+        static let cinemaCharcoal = Color(hex: 0x14161A)
+        static let surfaceDark = Color(hex: 0x1C1F26)
+        static let onDark = Color(hex: 0xF4F4F6)
+        static let mutedDark = Color(hex: 0xA8AEBA)
 
-        // Dark-first cinematic surfaces (FlyStream reference)
-        static let canvasDark = Color(hex: 0x0E0E12)
-        static let surfaceDark = Color(hex: 0x18181E)
-        static let elevatedDark = Color(hex: 0x24242C)
-        static let inkDark = Color(hex: 0xF5F5F7)
-        static let mutedDark = Color(hex: 0xA0A0AC)
-        static let borderDark = Color(hex: 0x2E2E38)
-
-        // Light mode surfaces
-        static let canvasLight = Color(hex: 0xF5F5F5)
+        static let daylightCanvas = Color(hex: 0xF5F5F5)
         static let surfaceLight = Color(hex: 0xFFFFFF)
-        static let elevatedLight = Color(hex: 0xEAEAEF)
-        static let inkLight = Color(hex: 0x18181C)
-        static let mutedLight = Color(hex: 0x595962)
-        static let borderLight = Color(hex: 0xDCDCE2)
+        static let onLight = Color(hex: 0x212121)
+        static let mutedLight = Color(hex: 0x595959)
 
-        static let posterScrim = Color.black.opacity(0.78)
-        static let badgeScrim = Color.black.opacity(0.75)
-        static let glassDark = Color.black.opacity(0.55)
-        static let pureWhite = Color.white
-        static let playerBlack = Color.black
+        static let dutaCrimson = Color(hex: 0xC90941)
+        static let dutaCrimsonPressed = Color(hex: 0xA70836)
+        static let onCrimson = Color(hex: 0xFFFFFF)
+        static let crimsonBrightDark = Color(hex: 0xFF5C8A)
+
+        static let dangerBackground = Color(hex: 0x3B121D)
+        static let onDanger = Color(hex: 0xFFD6E0)
+
+        // Structural hairlines & poster mats derived from core palette
+        static let hairlineDark = Color(hex: 0x2B303B)
+        static let hairlineLight = Color(hex: 0xE2E2E5)
+        static let posterMatDark = Color(hex: 0x242832)
+        static let posterMatLight = Color(hex: 0xEAEAEF)
+        static let posterScrim = Color.black.opacity(0.68)
 
         static func canvas(_ scheme: ColorScheme) -> Color {
-            scheme == .dark ? canvasDark : canvasLight
+            scheme == .dark ? cinemaCharcoal : daylightCanvas
         }
 
         static func surface(_ scheme: ColorScheme) -> Color {
             scheme == .dark ? surfaceDark : surfaceLight
         }
 
-        static func elevated(_ scheme: ColorScheme) -> Color {
-            scheme == .dark ? elevatedDark : elevatedLight
+        static func elevatedSurface(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? posterMatDark : posterMatLight
         }
 
         static func primaryText(_ scheme: ColorScheme) -> Color {
-            scheme == .dark ? inkDark : inkLight
+            scheme == .dark ? onDark : onLight
         }
 
         static func secondaryText(_ scheme: ColorScheme) -> Color {
             scheme == .dark ? mutedDark : mutedLight
         }
 
+        static func accentText(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? crimsonBrightDark : dutaCrimson
+        }
+
         static func hairline(_ scheme: ColorScheme) -> Color {
-            scheme == .dark ? borderDark : borderLight
+            scheme == .dark ? hairlineDark : hairlineLight
+        }
+
+        static func posterMat(_ scheme: ColorScheme) -> Color {
+            scheme == .dark ? posterMatDark : posterMatLight
         }
     }
 
     enum Spacing {
-        static let xxs: CGFloat = 4
-        static let xs: CGFloat = 6
+        static let xs: CGFloat = 4
         static let sm: CGFloat = 8
         static let md: CGFloat = 12
         static let lg: CGFloat = 16
         static let xl: CGFloat = 24
+        static let xxl: CGFloat = 32
     }
 
     enum Radius {
-        static let sm: CGFloat = 6
-        static let md: CGFloat = 8
-        static let lg: CGFloat = 12
+        static let xs: CGFloat = 4
+        static let sm: CGFloat = 5
+        static let md: CGFloat = 10
+        static let lg: CGFloat = 14
     }
 
     enum Typography {
-        static let heroTitle = Font.system(size: 26, weight: .heavy)
-        static let brandTitle = Font.system(size: 19, weight: .heavy)
-        static let sectionHeader = Font.system(size: 18, weight: .bold)
-        static let cardTitle = Font.system(size: 13, weight: .semibold)
-        static let body = Font.system(size: 15, weight: .regular)
-        static let meta = Font.system(size: 12, weight: .medium)
-        static let badge = Font.system(size: 11, weight: .bold)
+        static let displayLarge = Font.system(size: 26, weight: .bold, design: .default)
+        static let headline = Font.system(size: 20, weight: .semibold, design: .default)
+        static let rowTitle = Font.system(size: 16, weight: .semibold, design: .default)
+        static let body = Font.system(size: 15, weight: .regular, design: .default)
+        static let label = Font.system(size: 12, weight: .semibold, design: .default)
+        static let indexMono = Font.system(size: 13, weight: .semibold, design: .monospaced)
     }
 
     static let minimumTapTarget: CGFloat = 44
@@ -96,48 +99,43 @@ extension Color {
     }
 }
 
-struct CrimsonActionButtonStyle: ButtonStyle {
+/// Primary Duta Crimson CTA button style matching `button-primary` in DESIGN.md.
+struct CatalogPrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14, weight: .bold))
-            .foregroundColor(DesignTokens.Colors.pureWhite)
+            .font(DesignTokens.Typography.body.weight(.semibold))
+            .foregroundColor(DesignTokens.Colors.onCrimson)
             .padding(.horizontal, DesignTokens.Spacing.lg)
             .frame(minHeight: DesignTokens.minimumTapTarget)
             .background(
-                RoundedRectangle(cornerRadius: DesignTokens.Radius.md, style: .continuous)
-                    .fill(configuration.isPressed ? DesignTokens.Colors.crimsonPressed : DesignTokens.Colors.crimson)
+                RoundedRectangle(cornerRadius: DesignTokens.Radius.sm, style: .continuous)
+                    .fill(
+                        configuration.isPressed
+                            ? DesignTokens.Colors.dutaCrimsonPressed
+                            : DesignTokens.Colors.dutaCrimson
+                    )
             )
     }
 }
 
-struct GreenSecondaryButtonStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .font(.system(size: 14, weight: .bold))
-            .foregroundColor(DesignTokens.Colors.pureWhite)
-            .padding(.horizontal, DesignTokens.Spacing.lg)
-            .frame(minHeight: DesignTokens.minimumTapTarget)
-            .background(
-                RoundedRectangle(cornerRadius: DesignTokens.Radius.md, style: .continuous)
-                    .fill(configuration.isPressed ? DesignTokens.Colors.actionGreenPressed : DesignTokens.Colors.actionGreen)
-            )
-    }
-}
+/// Secondary bordered surface button style for non-primary actions.
+struct CatalogSecondaryButtonStyle: ButtonStyle {
+    @Environment(\.colorScheme) private var colorScheme
 
-struct GlassActionButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 14, weight: .semibold))
-            .foregroundColor(DesignTokens.Colors.pureWhite)
+            .font(DesignTokens.Typography.body.weight(.semibold))
+            .foregroundColor(DesignTokens.Colors.primaryText(colorScheme))
             .padding(.horizontal, DesignTokens.Spacing.lg)
             .frame(minHeight: DesignTokens.minimumTapTarget)
             .background(
-                RoundedRectangle(cornerRadius: DesignTokens.Radius.md, style: .continuous)
-                    .fill(Color.white.opacity(configuration.isPressed ? 0.25 : 0.16))
+                RoundedRectangle(cornerRadius: DesignTokens.Radius.sm, style: .continuous)
+                    .fill(DesignTokens.Colors.surface(colorScheme))
+                    .opacity(configuration.isPressed ? 0.78 : 1.0)
             )
             .overlay(
-                RoundedRectangle(cornerRadius: DesignTokens.Radius.md, style: .continuous)
-                    .stroke(Color.white.opacity(0.22), lineWidth: 1)
+                RoundedRectangle(cornerRadius: DesignTokens.Radius.sm, style: .continuous)
+                    .stroke(DesignTokens.Colors.hairline(colorScheme), lineWidth: 1)
             )
     }
 }

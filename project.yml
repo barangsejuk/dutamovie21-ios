@@ -1,4 +1,4 @@
-name: DutaMovie21
+name: Dutamovie21
 options:
   bundleIdPrefix: io.barangsejuk
   deploymentTarget:
@@ -6,28 +6,26 @@ options:
 settings:
   base:
     IPHONEOS_DEPLOYMENT_TARGET: "16.0"
-    MARKETING_VERSION: "1.1.2"
-    CURRENT_PROJECT_VERSION: "5"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
     SWIFT_VERSION: "5.9"
     ENABLE_BITCODE: NO
     DEAD_CODE_STRIPPING: YES
     TARGETED_DEVICE_FAMILY: "1,2"
 targets:
-  DutaMovie21:
+  Dutamovie21:
     type: application
     platform: iOS
     sources:
       - path: App
         excludes:
           - Info.plist
-          - DutaMovie21.entitlements
+          - Dutamovie21.entitlements
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.barangsejuk.dutamovie21
         INFOPLIST_FILE: App/Info.plist
-        CODE_SIGN_ENTITLEMENTS: App/DutaMovie21.entitlements
+        CODE_SIGN_ENTITLEMENTS: App/Dutamovie21.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
-      - sdk: WebKit.framework
-      - sdk: AVKit.framework
-      - sdk: AVFoundation.framework
+      - sdk: SafariServices.framework
