@@ -20,7 +20,7 @@ struct DetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: DesignTokens.Spacing.lg) {
-                headerHero
+                headerBackdrop
 
                 if isLoading {
                     StatePlaceholderView(
@@ -86,68 +86,105 @@ struct DetailView: View {
         }
     }
 
-    private var headerHero: some View {
-        HStack(alignment: .top, spacing: DesignTokens.Spacing.lg) {
-            PosterCardView(item: item, width: 118)
+    private var headerBackdrop: some View {
+        ZStack(alignment: .bottomLeading) {
+            AsyncImage(url: item.posterURL) { phase in
+                if case .success(let image) = phase {
+                    image.resizable().scaledToFill()
+                } else {
+                    Color(hex: 0x1A1A22)
+                }
+            }
+            .frame(height: 270)
+            .frame(maxWidth: .infinity)
+            .clipped()
+            .blur(radius: 10)
+            .overlay(
+                LinearGradient(
+                    colors: [Color.black.opacity(0.35), DesignTokens.Colors.canvas(scheme)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
 
-            VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
-                Text(item.title)
-                    .font(DesignTokens.Typography.sectionHeader)
-                    .foregroundColor(DesignTokens.Colors.primaryText(scheme))
+            HStack(alignment: .bottom, spacing: DesignTokens.Spacing.lg) {
+                PosterCardView(item: item, width: 112)
 
-                HStack(spacing: DesignTokens.Spacing.xs) {
-                    if let quality = item.quality {
-                        Text(quality)
-                            .font(DesignTokens.Typography.badge)
-                            .foregroundColor(DesignTokens.Colors.pureWhite)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 3)
-                            .background(DesignTokens.Colors.crimson)
-                            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
+                VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
+                    Text(item.title)
+                        .font(DesignTokens.Typography.sectionHeader)
+                        .foregroundColor(DesignTokens.Colors.primaryText(scheme))
+
+                    HStack(spacing: DesignTokens.Spacing.xs) {
+                        if let quality = item.quality {
+                            Text(quality)
+                                .font(DesignTokens.Typography.badge)
+                                .foregroundColor(DesignTokens.Colors.pureWhite)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(DesignTokens.Colors.crimson)
+                                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
+                        }
+                        if let rating = item.rating {
+                            Text("★ \(rating)")
+                                .font(DesignTokens.Typography.badge)
+                                .foregroundColor(DesignTokens.Colors.gold)
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 3)
+                                .background(DesignTokens.Colors.badgeScrim)
+                                .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
+                        }
                     }
-                    if let rating = item.rating {
-                        Text("Rating: \(rating)")
+
+                    if let genres = item.genres {
+                        Text(genres)
+                            .font(DesignTokens.Typography.meta)
+                            .foregroundColor(DesignTokens.Colors.secondaryText(scheme))
+                            .lineLimit(2)
+                    }
+
+                    if let duration = item.duration {
+                        Text("Duration: \(duration)")
                             .font(DesignTokens.Typography.meta)
                             .foregroundColor(DesignTokens.Colors.secondaryText(scheme))
                     }
                 }
-
-                if let genres = item.genres {
-                    Text(genres)
-                        .font(DesignTokens.Typography.meta)
-                        .foregroundColor(DesignTokens.Colors.secondaryText(scheme))
-                        .lineLimit(2)
-                }
-
-                if let duration = item.duration {
-                    Text("Duration: \(duration)")
-                        .font(DesignTokens.Typography.meta)
-                        .foregroundColor(DesignTokens.Colors.secondaryText(scheme))
-                }
+                Spacer(minLength: 0)
             }
-            Spacer(minLength: 0)
+            .padding(.horizontal, DesignTokens.Spacing.lg)
+            .padding(.bottom, DesignTokens.Spacing.sm)
         }
-        .padding(.horizontal, DesignTokens.Spacing.lg)
-        .padding(.top, DesignTokens.Spacing.lg)
     }
 
     private func actionBar(_ detail: MediaDetail) -> some View {
         HStack(spacing: DesignTokens.Spacing.md) {
             if activeEmbedURL != nil {
-                Button("WATCH FULLSCREEN") {
+                Button {
                     showFullPlayer = true
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "play.fill")
+                        Text("Watch Fullscreen")
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(CrimsonActionButtonStyle())
             } else if let firstEp = detail.episodes.first {
-                Button("WATCH EPISODE 1") {
+                Button {
                     Task { await selectEpisode(firstEp) }
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "play.fill")
+                        Text("Watch Episode 1")
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(CrimsonActionButtonStyle())
             }
 
             if let trailerURL = detail.trailerURL {
                 Link(destination: trailerURL) {
-                    Text("TRAILER")
+                    Text("Trailer")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(GreenSecondaryButtonStyle())
@@ -201,7 +238,7 @@ struct DetailView: View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             Text("Episodes")
                 .font(DesignTokens.Typography.sectionHeader)
-                .foregroundColor(DesignTokens.Colors.crimson)
+                .foregroundColor(DesignTokens.Colors.primaryText(scheme))
                 .padding(.horizontal, DesignTokens.Spacing.lg)
 
             ScrollView(.horizontal, showsIndicators: false) {
@@ -232,10 +269,10 @@ struct DetailView: View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.xs) {
             Text("Synopsis")
                 .font(DesignTokens.Typography.sectionHeader)
-                .foregroundColor(DesignTokens.Colors.crimson)
+                .foregroundColor(DesignTokens.Colors.primaryText(scheme))
             Text(synopsis)
                 .font(DesignTokens.Typography.body)
-                .foregroundColor(DesignTokens.Colors.primaryText(scheme))
+                .foregroundColor(DesignTokens.Colors.secondaryText(scheme))
         }
         .padding(DesignTokens.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -248,7 +285,7 @@ struct DetailView: View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             Text("Details")
                 .font(DesignTokens.Typography.sectionHeader)
-                .foregroundColor(DesignTokens.Colors.crimson)
+                .foregroundColor(DesignTokens.Colors.primaryText(scheme))
             ForEach(rows) { row in
                 HStack(alignment: .top) {
                     Text(row.label)
@@ -270,9 +307,9 @@ struct DetailView: View {
 
     private func relatedSection(_ related: [MediaItem]) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.md) {
-            Text("Related Titles")
+            Text("More Like This")
                 .font(DesignTokens.Typography.sectionHeader)
-                .foregroundColor(DesignTokens.Colors.crimson)
+                .foregroundColor(DesignTokens.Colors.primaryText(scheme))
                 .padding(.horizontal, DesignTokens.Spacing.lg)
 
             ScrollView(.horizontal, showsIndicators: false) {

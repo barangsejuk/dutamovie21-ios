@@ -31,6 +31,6 @@ jobs:
       - name: Upload DutaMovie21 iOS IPA
         uses: actions/upload-artifact@v4
         with:
-          name: DutaMovie21-1.0.1-ios-ipa
-          path: dist/DutaMovie21-1.0.1-ios.ipa
+          name: DutaMovie21-1.1.0-ios-ipa
+          path: dist/DutaMovie21-1.1.0-ios.ipa
           if-no-files-found: error

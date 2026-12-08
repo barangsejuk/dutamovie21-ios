@@ -26,31 +26,29 @@ struct PosterCardView: View {
             .frame(width: width, height: height)
             .clipped()
 
-            // Bottom dark scrim for title readability
             LinearGradient(
                 colors: [Color.clear, DesignTokens.Colors.posterScrim],
                 startPoint: .top,
                 endPoint: .bottom
             )
-            .frame(height: 64)
+            .frame(height: 68)
 
             Text(item.title)
-                .font(.system(size: 12, weight: .semibold))
+                .font(DesignTokens.Typography.cardTitle)
                 .foregroundColor(DesignTokens.Colors.pureWhite)
                 .lineLimit(2)
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 6)
-                .padding(.bottom, 6)
+                .padding(.horizontal, 7)
+                .padding(.bottom, 7)
 
-            // Top badges
             VStack {
                 HStack(alignment: .top, spacing: 4) {
                     if let rating = item.rating {
                         Text(rating)
                             .font(DesignTokens.Typography.badge)
                             .foregroundColor(DesignTokens.Colors.pureWhite)
-                            .padding(.horizontal, 5)
+                            .padding(.horizontal, 6)
                             .padding(.vertical, 3)
                             .background(DesignTokens.Colors.badgeScrim)
                             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
@@ -60,13 +58,13 @@ struct PosterCardView: View {
                         Text(quality)
                             .font(DesignTokens.Typography.badge)
                             .foregroundColor(DesignTokens.Colors.pureWhite)
-                            .padding(.horizontal, 5)
+                            .padding(.horizontal, 6)
                             .padding(.vertical, 3)
                             .background(DesignTokens.Colors.crimson)
                             .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
                     }
                 }
-                .padding(5)
+                .padding(6)
                 Spacer()
             }
         }
@@ -78,11 +76,31 @@ struct PosterCardView: View {
 
     private var posterFallback: some View {
         ZStack {
-            Color(hex: 0x222226)
+            Color(hex: 0x1E1E26)
             Image(systemName: "film")
                 .font(.title2)
-                .foregroundColor(Color(hex: 0x888890))
+                .foregroundColor(Color(hex: 0x7A7A86))
         }
+    }
+}
+
+struct LoadingCardView: View {
+    @Environment(\.colorScheme) private var scheme
+    var width: CGFloat = 128
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: DesignTokens.Radius.md, style: .continuous)
+            .fill(DesignTokens.Colors.elevated(scheme))
+            .frame(width: width, height: width * 1.5)
+            .overlay(
+                VStack {
+                    Spacer()
+                    RoundedRectangle(cornerRadius: 3)
+                        .fill(DesignTokens.Colors.hairline(scheme))
+                        .frame(height: 12)
+                        .padding(8)
+                }
+            )
     }
 }
 

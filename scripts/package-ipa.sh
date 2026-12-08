@@ -38,8 +38,8 @@ cp -R "$APP_SRC" build/Payload/DutaMovie21.app
 
 ldid -SApp/DutaMovie21.entitlements "build/Payload/DutaMovie21.app/DutaMovie21"
 
-echo "== Creating DutaMovie21-1.0.1-ios.ipa =="
-ditto -c -k --sequesterRsrc --keepParent build/Payload dist/DutaMovie21-1.0.1-ios.ipa
+echo "== Creating DutaMovie21-1.1.0-ios.ipa =="
+ditto -c -k --sequesterRsrc --keepParent build/Payload dist/DutaMovie21-1.1.0-ios.ipa
 
-ls -lh dist/DutaMovie21-1.0.1-ios.ipa
-unzip -l dist/DutaMovie21-1.0.1-ios.ipa | head -n 40
+ls -lh dist/DutaMovie21-1.1.0-ios.ipa
+unzip -l dist/DutaMovie21-1.1.0-ios.ipa | head -n 40

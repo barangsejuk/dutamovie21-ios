@@ -1,9 +1,9 @@
 import SwiftUI
 
 enum AppAppearance: String, CaseIterable {
+    case dark = "Dark"
     case system = "System"
     case light = "Light"
-    case dark = "Dark"
 
     var colorScheme: ColorScheme? {
         switch self {
@@ -18,10 +18,10 @@ enum AppAppearance: String, CaseIterable {
 struct DutaMovie21App: App {
     @StateObject private var catalog = CatalogService()
     @StateObject private var watchlist = WatchlistStore()
-    @AppStorage("dm21_appearance") private var appearanceRaw: String = AppAppearance.system.rawValue
+    @AppStorage("dm21_appearance") private var appearanceRaw: String = AppAppearance.dark.rawValue
 
     private var activeAppearance: AppAppearance {
-        AppAppearance(rawValue: appearanceRaw) ?? .system
+        AppAppearance(rawValue: appearanceRaw) ?? .dark
     }
 
     var body: some Scene {
