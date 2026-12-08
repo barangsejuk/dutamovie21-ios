@@ -9,6 +9,7 @@ struct HomeView: View {
 
     @State private var showMenuSheet = false
     @State private var selectedMenuRoute: CategoryRoute?
+    @State private var showMenuRoute = false
 
     private var heroItem: MediaItem? {
         catalog.homeSections.first?.items.first ?? catalog.latestItems.first
@@ -64,12 +65,15 @@ struct HomeView: View {
                 floatingHeader
             }
             .navigationBarHidden(true)
-            .navigationDestination(item: $selectedMenuRoute) { route in
-                CategoryArchiveView(route: route)
+            .navigationDestination(isPresented: $showMenuRoute) {
+                if let route = selectedMenuRoute {
+                    CategoryArchiveView(route: route)
+                }
             }
             .sheet(isPresented: $showMenuSheet) {
                 MenuSheetView(
                     selectedRoute: $selectedMenuRoute,
+                    showMenuRoute: $showMenuRoute,
                     appearanceRaw: $appearanceRaw
                 )
             }
@@ -360,6 +364,7 @@ struct MenuSheetView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.colorScheme) private var scheme
     @Binding var selectedRoute: CategoryRoute?
+    @Binding var showMenuRoute: Bool
     @Binding var appearanceRaw: String
 
     @State private var expandSemi = true
@@ -373,6 +378,7 @@ struct MenuSheetView: View {
                     ForEach(CategoryRoute.all.filter { $0.group == .main }) { route in
                         menuButton(route.title, icon: iconFor(route.id)) {
                             selectedRoute = route
+                            showMenuRoute = true
                             dismiss()
                         }
                     }
@@ -383,6 +389,7 @@ struct MenuSheetView: View {
                         ForEach(CategoryRoute.all.filter { $0.group == .semi }) { route in
                             menuButton(route.title, icon: nil) {
                                 selectedRoute = route
+                                showMenuRoute = true
                                 dismiss()
                             }
                         }
@@ -395,6 +402,7 @@ struct MenuSheetView: View {
                         ForEach(CategoryRoute.all.filter { $0.group == .genre }) { route in
                             menuButton(route.title, icon: nil) {
                                 selectedRoute = route
+                                showMenuRoute = true
                                 dismiss()
                             }
                         }
@@ -405,6 +413,7 @@ struct MenuSheetView: View {
                         ForEach(CategoryRoute.all.filter { $0.group == .country }) { route in
                             menuButton(route.title, icon: nil) {
                                 selectedRoute = route
+                                showMenuRoute = true
                                 dismiss()
                             }
                         }
