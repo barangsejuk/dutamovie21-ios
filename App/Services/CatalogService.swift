@@ -306,13 +306,31 @@ final class CatalogService: ObservableObject {
             }
         }
 
-        // Semi download buttons: onclick="window.open('https://...', '_blank');"
+        // Semi download buttons: onclick="window.open('https://...', '_blank');" AND <a href="...">Download ...</a>
         var downloads: [DownloadOption] = []
+        var seenDownloads = Set<String>()
         let dlMatches = regexMatches(pattern: #"window\.open\(\s*'([^']+)'[^)]*\)"[^>]*>(.*?)</button>"#, in: html)
         for (idx, match) in dlMatches.enumerated() {
-            if let dlURL = URL(string: decodeEntities(match.captures[0])) {
+            let rawURL = decodeEntities(match.captures[0])
+            if rawURL.contains("facebook.com/sharer") || rawURL.contains("twitter.com/intent") || rawURL.contains("x.com/intent") {
+                continue
+            }
+            if let dlURL = URL(string: rawURL), !seenDownloads.contains(dlURL.absoluteString) {
+                seenDownloads.insert(dlURL.absoluteString)
                 let name = decodeEntities(stripTags(match.captures[1])).trimmingCharacters(in: .whitespacesAndNewlines)
                 downloads.append(DownloadOption(id: "dl-\(idx + 1)", name: name.isEmpty ? "Download \(idx + 1)" : name, url: dlURL))
+            }
+        }
+        let anchorDLMatches = regexMatches(pattern: #"<a[^>]+href="(https?://[^"]+)"[^>]*>([^<]*Download[^<]*)</a>"#, in: html)
+        for (idx, match) in anchorDLMatches.enumerated() {
+            let rawURL = decodeEntities(match.captures[0])
+            if rawURL.contains("arringtonaccuracy.com") || rawURL.contains("facebook.com") || rawURL.contains("twitter.com") {
+                continue
+            }
+            if let dlURL = URL(string: rawURL), !seenDownloads.contains(dlURL.absoluteString) {
+                seenDownloads.insert(dlURL.absoluteString)
+                let name = decodeEntities(stripTags(match.captures[1])).trimmingCharacters(in: .whitespacesAndNewlines)
+                downloads.append(DownloadOption(id: "adl-\(idx + 1)", name: name.isEmpty ? "Download" : name, url: dlURL))
             }
         }
 
@@ -344,7 +362,7 @@ final class CatalogService: ObservableObject {
     }
 
     private static func extractIframeURLs(from html: String) -> [URL] {
-        let matches = regexMatches(pattern: #"<iframe[^>]+(?:src|data-src)="(https?://[^"]+)""#, in: html)
+        let matches = regexMatches(pattern: #"<iframe[^>]+(?:src|data-src|data-litespeed-src)="(https?://[^"]+)""#, in: html)
         var urls: [URL] = []
         var seen = Set<String>()
         for match in matches {
