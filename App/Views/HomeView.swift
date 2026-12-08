@@ -56,9 +56,14 @@ struct HomeView: View {
 
     private var brandHeader: some View {
         HStack(spacing: DesignTokens.Spacing.md) {
-            Text("DUTAMOVIE21")
-                .font(DesignTokens.Typography.brandTitle)
-                .foregroundColor(DesignTokens.Colors.pureWhite)
+            HStack(spacing: 0) {
+                Text("DUTAMOVIE")
+                    .font(DesignTokens.Typography.brandTitle)
+                    .foregroundColor(DesignTokens.Colors.pureWhite)
+                Text("21")
+                    .font(DesignTokens.Typography.brandTitle)
+                    .foregroundColor(Color(hex: 0xF5A623))
+            }
 
             Spacer()
 

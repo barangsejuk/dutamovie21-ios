@@ -176,7 +176,7 @@ final class CatalogService: ObservableObject {
 
         for rawBlock in blocks.dropFirst() {
             let block = String(rawBlock.prefix(1500))
-            guard let href = firstCapture(pattern: #"href="(https://arringtonaccuracy\.com/[^"]+)""#, in: block),
+            guard let href = firstCapture(pattern: #"href="(https?://(?:arringtonaccuracy\.com|javdm\.dutamovie21\.club)/[^"]+)""#, in: block),
                   let url = URL(string: href),
                   !seen.contains(url.absoluteString) else { continue }
             let titleRaw = firstCapture(pattern: #"title="[^"]*?:\s*([^"]+)""#, in: block)
@@ -192,7 +192,7 @@ final class CatalogService: ObservableObject {
     }
 
     private static func parseCardBlock(_ block: String) -> MediaItem? {
-        guard let href = firstCapture(pattern: #"href="(https://arringtonaccuracy\.com/[^"]+)""#, in: block),
+        guard let href = firstCapture(pattern: #"href="(https?://(?:arringtonaccuracy\.com|javdm\.dutamovie21\.club)/[^"]+)""#, in: block),
               let url = URL(string: href) else {
             return nil
         }
@@ -265,7 +265,7 @@ final class CatalogService: ObservableObject {
         let tabMatches = regexMatches(pattern: #"<a[^>]+href="([^"]*\?player=[^"]*)"[^>]*>(.*?)</a>"#, in: html)
         var seenServers = Set<String>([item.pageURL.absoluteString])
         for (idx, match) in tabMatches.enumerated() {
-            guard let url = resolveURL(match.captures[0]), !seenServers.contains(url.absoluteString) else { continue }
+            guard let url = resolveURL(match.captures[0], relativeTo: item.pageURL), !seenServers.contains(url.absoluteString) else { continue }
             seenServers.insert(url.absoluteString)
             let name = decodeEntities(stripTags(match.captures[1])).trimmingCharacters(in: .whitespacesAndNewlines)
             servers.append(ServerOption(id: "s-\(idx + 2)", name: name.isEmpty ? "Server \(idx + 2)" : name, pageURL: url))
@@ -321,11 +321,11 @@ final class CatalogService: ObservableObject {
         return URL(string: cleaned)
     }
 
-    private static func resolveURL(_ raw: String) -> URL? {
+    private static func resolveURL(_ raw: String, relativeTo anchor: URL = baseURL) -> URL? {
         if raw.hasPrefix("http") {
             return URL(string: raw)
         }
-        return URL(string: raw, relativeTo: baseURL)?.absoluteURL
+        return URL(string: raw, relativeTo: anchor)?.absoluteURL
     }
 
     private static func stripTags(_ raw: String) -> String {

@@ -47,6 +47,7 @@ struct CategoryRoute: Identifiable, Hashable {
 
     enum GroupKind: String, CaseIterable {
         case main = "Main"
+        case semi = "Semi"
         case genre = "Genre"
         case country = "Country"
     }
@@ -55,11 +56,20 @@ struct CategoryRoute: Identifiable, Hashable {
         CategoryRoute(id: "movie", title: "Movie", url: URL(string: "https://arringtonaccuracy.com/movie/")!, group: .main),
         CategoryRoute(id: "box-office", title: "Box Office", url: URL(string: "https://arringtonaccuracy.com/box-office")!, group: .main),
         CategoryRoute(id: "serial-tv", title: "Serial TV", url: URL(string: "https://arringtonaccuracy.com/serial-tv-terbaru/")!, group: .main),
-        CategoryRoute(id: "animasi", title: "Anime & Animasi", url: URL(string: "https://arringtonaccuracy.com/animasi/")!, group: .main),
+        CategoryRoute(id: "kelas-bintang", title: "Kelas Bintang", url: URL(string: "https://arringtonaccuracy.com/kelas-bintang/")!, group: .main),
+        CategoryRoute(id: "jav-hd", title: "JAV HD", url: URL(string: "https://javdm.dutamovie21.club")!, group: .main),
+        CategoryRoute(id: "animasi", title: "Animasi", url: URL(string: "https://arringtonaccuracy.com/animasi/")!, group: .main),
         CategoryRoute(id: "lk21", title: "LK21", url: URL(string: "https://arringtonaccuracy.com/tag/lk21/")!, group: .main),
         CategoryRoute(id: "rebahin", title: "Rebahin", url: URL(string: "https://arringtonaccuracy.com/rebahin")!, group: .main),
         CategoryRoute(id: "dunia21", title: "Dunia21", url: URL(string: "https://arringtonaccuracy.com/dunia21")!, group: .main),
         CategoryRoute(id: "idlix", title: "IDLIX", url: URL(string: "https://arringtonaccuracy.com/idlix")!, group: .main),
+
+        CategoryRoute(id: "semi-all", title: "Semi (All)", url: URL(string: "https://arringtonaccuracy.com/blog-category/film-semi/")!, group: .semi),
+        CategoryRoute(id: "semi-jav", title: "Semi JAV", url: URL(string: "https://arringtonaccuracy.com/blog-tag/jav/")!, group: .semi),
+        CategoryRoute(id: "vivamax", title: "Vivamax", url: URL(string: "https://arringtonaccuracy.com/vivamax-sub-indo/")!, group: .semi),
+        CategoryRoute(id: "semi-indo", title: "Semi Indo", url: URL(string: "https://arringtonaccuracy.com/blog-tag/bokep-indo-dm21/")!, group: .semi),
+        CategoryRoute(id: "semi-korea", title: "Semi Korea", url: URL(string: "https://arringtonaccuracy.com/nonton-semi-korea/")!, group: .semi),
+        CategoryRoute(id: "semi-barat", title: "Semi Barat", url: URL(string: "https://arringtonaccuracy.com/blog-tag/blue-film/")!, group: .semi),
 
         CategoryRoute(id: "action", title: "Action", url: URL(string: "https://arringtonaccuracy.com/action/")!, group: .genre),
         CategoryRoute(id: "adventure", title: "Adventure", url: URL(string: "https://arringtonaccuracy.com/adventure/")!, group: .genre),
