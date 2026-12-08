@@ -98,6 +98,20 @@ struct ServerOption: Identifiable, Hashable {
     let id: String
     let name: String
     let pageURL: URL
+    let directEmbedURL: URL?
+
+    init(id: String, name: String, pageURL: URL, directEmbedURL: URL? = nil) {
+        self.id = id
+        self.name = name
+        self.pageURL = pageURL
+        self.directEmbedURL = directEmbedURL
+    }
+}
+
+struct DownloadOption: Identifiable, Hashable {
+    let id: String
+    let name: String
+    let url: URL
 }
 
 struct EpisodeItem: Identifiable, Hashable {
@@ -118,6 +132,7 @@ struct MediaDetail {
     let trailerURL: URL?
     let metadata: [MediaMetadataRow]
     let servers: [ServerOption]
+    let downloads: [DownloadOption]
     let embedURLs: [URL]
     let episodes: [EpisodeItem]
     let related: [MediaItem]

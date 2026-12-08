@@ -228,18 +228,23 @@ final class CatalogService: ObservableObject {
     private static func parseDetailHTML(_ html: String, item: MediaItem) -> MediaDetail {
         // Synopsis
         var synopsis = ""
-        if let contentBlock = firstCapture(pattern: #"<div[^>]*class="[^"]*entry-content[^"]*"[^>]*>(.*?)</div>\s*<div"#, in: html)
+        if let contentBlock = firstCapture(pattern: #"<div[^>]*class="[^"]*entry-content[^"]*"[^>]*>(.*?)<!-- \.entry-content -->"#, in: html)
+            ?? firstCapture(pattern: #"<div[^>]*class="[^"]*entry-content[^"]*"[^>]*>(.*?)</div>\s*<div"#, in: html)
             ?? firstCapture(pattern: #"<div[^>]*class="[^"]*entry-content[^"]*"[^>]*>(.*?)</div>"#, in: html) {
             let paragraphs = regexMatches(pattern: #"<p[^>]*>(.*?)</p>"#, in: contentBlock)
                 .map { decodeEntities(stripTags($0.captures[0])).trimmingCharacters(in: .whitespacesAndNewlines) }
-                .filter { !$0.isEmpty && !$0.localizedCaseInsensitiveContains("dutamovie21") }
+                .filter {
+                    !$0.isEmpty
+                    && !$0.localizedCaseInsensitiveContains("JOIN GRUP TELEGRAM")
+                    && !$0.localizedCaseInsensitiveContains("NONTON ")
+                }
             synopsis = paragraphs.joined(separator: "\n\n")
         }
         if synopsis.isEmpty {
             synopsis = "Synopsis is not available for this title."
         }
 
-        // Metadata rows
+        // Metadata rows (standard gmr-moviedata or Semi <li><strong>Key:</strong> Value</li>)
         var metadata: [MediaMetadataRow] = []
         let metaMatches = regexMatches(pattern: #"<div[^>]*class="gmr-moviedata"[^>]*>(.*?)</div>"#, in: html)
         for (idx, match) in metaMatches.enumerated() {
@@ -249,26 +254,66 @@ final class CatalogService: ObservableObject {
                 metadata.append(MediaMetadataRow(id: "m-\(idx)", label: parts[0], value: parts[1]))
             }
         }
+        if metadata.isEmpty {
+            let liMatches = regexMatches(pattern: #"<li>\s*<strong>([^<]+)</strong>\s*(.*?)</li>"#, in: html)
+            for (idx, match) in liMatches.enumerated() {
+                let key = decodeEntities(stripTags(match.captures[0])).trimmingCharacters(in: CharacterSet(charactersIn: " :\t\n"))
+                let val = decodeEntities(stripTags(match.captures[1])).trimmingCharacters(in: .whitespacesAndNewlines)
+                if !key.isEmpty && !val.isEmpty && val != "-" {
+                    metadata.append(MediaMetadataRow(id: "li-\(idx)", label: key, value: val))
+                }
+            }
+        }
 
         // Trailer
         let trailerStr = firstCapture(pattern: #"href="(https://(?:www\.)?youtube\.com/watch\?v=[^"]+)""#, in: html)
         let trailerURL = trailerStr.flatMap { URL(string: $0) }
 
-        // Embed iframes
-        let embedURLs = extractIframeURLs(from: html)
-
-        // Server tabs
+        // Semi inline switchVideo('https://...') servers
         var servers: [ServerOption] = []
-        if !embedURLs.isEmpty {
-            servers.append(ServerOption(id: "s-1", name: "Server 1", pageURL: item.pageURL))
+        var embedURLs: [URL] = []
+        let switchMatches = regexMatches(pattern: #"switchVideo\(\s*'([^']+)'\s*\)"[^>]*>(.*?)</button>"#, in: html)
+        for (idx, match) in switchMatches.enumerated() {
+            if let directURL = URL(string: decodeEntities(match.captures[0])) {
+                let name = decodeEntities(stripTags(match.captures[1])).trimmingCharacters(in: .whitespacesAndNewlines)
+                servers.append(ServerOption(
+                    id: "sv-\(idx + 1)",
+                    name: name.isEmpty ? "Server \(idx + 1)" : name,
+                    pageURL: item.pageURL,
+                    directEmbedURL: directURL
+                ))
+                embedURLs.append(directURL)
+            }
         }
-        let tabMatches = regexMatches(pattern: #"<a[^>]+href="([^"]*\?player=[^"]*)"[^>]*>(.*?)</a>"#, in: html)
-        var seenServers = Set<String>([item.pageURL.absoluteString])
-        for (idx, match) in tabMatches.enumerated() {
-            guard let url = resolveURL(match.captures[0], relativeTo: item.pageURL), !seenServers.contains(url.absoluteString) else { continue }
-            seenServers.insert(url.absoluteString)
-            let name = decodeEntities(stripTags(match.captures[1])).trimmingCharacters(in: .whitespacesAndNewlines)
-            servers.append(ServerOption(id: "s-\(idx + 2)", name: name.isEmpty ? "Server \(idx + 2)" : name, pageURL: url))
+
+        // Standard iframe embeds (skip notice.playstream.video placeholder)
+        if embedURLs.isEmpty {
+            embedURLs = extractIframeURLs(from: html)
+        }
+
+        // Standard ?player= server tabs when no switchVideo buttons were found
+        if servers.isEmpty {
+            if !embedURLs.isEmpty {
+                servers.append(ServerOption(id: "s-1", name: "Server 1", pageURL: item.pageURL))
+            }
+            let tabMatches = regexMatches(pattern: #"<a[^>]+href="([^"]*\?player=[^"]*)"[^>]*>(.*?)</a>"#, in: html)
+            var seenServers = Set<String>([item.pageURL.absoluteString])
+            for (idx, match) in tabMatches.enumerated() {
+                guard let url = resolveURL(match.captures[0], relativeTo: item.pageURL), !seenServers.contains(url.absoluteString) else { continue }
+                seenServers.insert(url.absoluteString)
+                let name = decodeEntities(stripTags(match.captures[1])).trimmingCharacters(in: .whitespacesAndNewlines)
+                servers.append(ServerOption(id: "s-\(idx + 2)", name: name.isEmpty ? "Server \(idx + 2)" : name, pageURL: url))
+            }
+        }
+
+        // Semi download buttons: onclick="window.open('https://...', '_blank');"
+        var downloads: [DownloadOption] = []
+        let dlMatches = regexMatches(pattern: #"window\.open\(\s*'([^']+)'[^)]*\)"[^>]*>(.*?)</button>"#, in: html)
+        for (idx, match) in dlMatches.enumerated() {
+            if let dlURL = URL(string: decodeEntities(match.captures[0])) {
+                let name = decodeEntities(stripTags(match.captures[1])).trimmingCharacters(in: .whitespacesAndNewlines)
+                downloads.append(DownloadOption(id: "dl-\(idx + 1)", name: name.isEmpty ? "Download \(idx + 1)" : name, url: dlURL))
+            }
         }
 
         // Episodes (for TV series)
@@ -291,6 +336,7 @@ final class CatalogService: ObservableObject {
             trailerURL: trailerURL,
             metadata: metadata,
             servers: servers,
+            downloads: downloads,
             embedURLs: embedURLs,
             episodes: episodes,
             related: related
@@ -303,7 +349,10 @@ final class CatalogService: ObservableObject {
         var seen = Set<String>()
         for match in matches {
             let raw = decodeEntities(match.captures[0])
-            if raw.contains("youtube.com") || raw.contains("googletagmanager") || raw.contains("doubleclick") {
+            if raw.contains("youtube.com")
+                || raw.contains("googletagmanager")
+                || raw.contains("doubleclick")
+                || raw.contains("notice.playstream.video") {
                 continue
             }
             if let url = URL(string: raw), !seen.contains(url.absoluteString) {

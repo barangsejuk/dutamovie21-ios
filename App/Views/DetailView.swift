@@ -44,6 +44,10 @@ struct DetailView: View {
                         inlinePlayerSection(embedURL: embedURL, detail: detail)
                     }
 
+                    if !detail.downloads.isEmpty {
+                        downloadsSection(detail.downloads)
+                    }
+
                     if !detail.episodes.isEmpty {
                         episodesSection(detail.episodes)
                     }
@@ -234,6 +238,35 @@ struct DetailView: View {
         }
     }
 
+    private func downloadsSection(_ downloads: [DownloadOption]) -> some View {
+        VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
+            Text("Downloads")
+                .font(DesignTokens.Typography.sectionHeader)
+                .foregroundColor(DesignTokens.Colors.primaryText(scheme))
+                .padding(.horizontal, DesignTokens.Spacing.lg)
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: DesignTokens.Spacing.sm) {
+                    ForEach(downloads) { dl in
+                        Link(destination: dl.url) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "arrow.down.circle.fill")
+                                Text(dl.name)
+                            }
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundColor(DesignTokens.Colors.pureWhite)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: DesignTokens.minimumTapTarget)
+                            .background(DesignTokens.Colors.actionGreen)
+                            .clipShape(RoundedRectangle(cornerRadius: DesignTokens.Radius.sm))
+                        }
+                    }
+                }
+                .padding(.horizontal, DesignTokens.Spacing.lg)
+            }
+        }
+    }
+
     private func episodesSection(_ episodes: [EpisodeItem]) -> some View {
         VStack(alignment: .leading, spacing: DesignTokens.Spacing.sm) {
             Text("Episodes")
@@ -345,8 +378,12 @@ struct DetailView: View {
     }
 
     private func selectServer(_ server: ServerOption) async {
-        isSwitchingStream = true
         selectedServerID = server.id
+        if let direct = server.directEmbedURL {
+            activeEmbedURL = direct
+            return
+        }
+        isSwitchingStream = true
         if let embeds = try? await catalog.fetchEmbedURLs(for: server.pageURL), let first = embeds.first {
             activeEmbedURL = first
         }
